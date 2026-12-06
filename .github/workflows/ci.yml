@@ -1,0 +1,36 @@
+name: Windows CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: npm ci
+      - run: ./scripts/check-windows.ps1
+        env:
+          RUSTUP_TOOLCHAIN: stable
+      - run: npm run tauri build -- --ci -- --locked
+        env:
+          RUSTUP_TOOLCHAIN: stable
+      - run: ./scripts/collect-windows-release.ps1 -SetupOnly
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eekrCraft-Windows-x64
+          path: release/eekrCraft-Setup.exe
+          if-no-files-found: error

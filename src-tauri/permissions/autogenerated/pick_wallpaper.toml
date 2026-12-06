@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pick-wallpaper"
+description = "Enables the pick_wallpaper command without any pre-configured scope."
+commands.allow = ["pick_wallpaper"]
+
+[[permission]]
+identifier = "deny-pick-wallpaper"
+description = "Denies the pick_wallpaper command without any pre-configured scope."
+commands.deny = ["pick_wallpaper"]

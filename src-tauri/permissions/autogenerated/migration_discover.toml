@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-migration-discover"
+description = "Enables the migration_discover command without any pre-configured scope."
+commands.allow = ["migration_discover"]
+
+[[permission]]
+identifier = "deny-migration-discover"
+description = "Denies the migration_discover command without any pre-configured scope."
+commands.deny = ["migration_discover"]

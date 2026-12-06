@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-import-pack"
+description = "Enables the discover_import_pack command without any pre-configured scope."
+commands.allow = ["discover_import_pack"]
+
+[[permission]]
+identifier = "deny-discover-import-pack"
+description = "Denies the discover_import_pack command without any pre-configured scope."
+commands.deny = ["discover_import_pack"]

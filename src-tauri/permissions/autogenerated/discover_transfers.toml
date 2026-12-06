@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-transfers"
+description = "Enables the discover_transfers command without any pre-configured scope."
+commands.allow = ["discover_transfers"]
+
+[[permission]]
+identifier = "deny-discover-transfers"
+description = "Denies the discover_transfers command without any pre-configured scope."
+commands.deny = ["discover_transfers"]

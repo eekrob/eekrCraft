@@ -1,0 +1,45 @@
+.home-arrangement {
+  display: grid;
+  grid-template-columns: minmax(0, .97fr) minmax(0, 1.18fr);
+  gap: clamp(18px, 2.9dvh, 30px) clamp(14px, 2.85vw, 48px);
+  align-items: start;
+}
+
+.home-arrangement > div {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.home-arrangement > div[data-split] { grid-column: auto; }
+
+.home-worlds ul, .home-settings__order {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-worlds li, .home-settings__order li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--journey-line);
+  border-radius: 6px;
+  background-color: var(--journey-panel);
+  font-size: .68rem;
+  overflow-wrap: anywhere;
+}
+
+.home-worlds :where(p) { margin: 0; color: var(--journey-muted); font-size: .68rem; }
+.home-worlds li svg { flex: 0 0 auto; color: var(--journey-accent); }
+.home-settings { display: grid; gap: 13px; }
+.home-settings h3 { margin: 0; font-size: .77rem; }
+.home-settings__order li > span { flex: 1 1 auto; }
+.home-settings__order li > button { flex: 0 0 auto; }
+
+@media (max-width: 720px) {
+  .home-arrangement { grid-template-columns: minmax(0, 1fr); }
+}

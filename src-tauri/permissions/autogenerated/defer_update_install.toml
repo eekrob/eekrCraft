@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-defer-update-install"
+description = "Enables the defer_update_install command without any pre-configured scope."
+commands.allow = ["defer_update_install"]
+
+[[permission]]
+identifier = "deny-defer-update-install"
+description = "Denies the defer_update_install command without any pre-configured scope."
+commands.deny = ["defer_update_install"]

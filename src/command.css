@@ -1,0 +1,91 @@
+.command-palette {
+  width: min(530px, calc(100vw - 32px));
+  max-height: min(70dvh, 590px);
+  margin: clamp(42px, 13dvh, 120px) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--journey-line);
+  border-radius: 12px;
+  background: var(--journey-fill);
+  color: var(--journey-text);
+  box-shadow: 0 16px 70px #0005;
+}
+
+.command-palette::backdrop { background: rgb(0 0 0 / 47%); }
+
+.command-palette__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.command-palette__panel h2 {
+  margin: 0;
+  padding: 14px 18px 4px;
+  font-size: .79rem;
+  font-weight: 580;
+}
+
+.command-palette__input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px 12px;
+  color: var(--journey-muted);
+}
+
+.command-palette__input input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--journey-line);
+  border-radius: 6px;
+  background: var(--journey-panel);
+  color: var(--journey-text);
+  font-size: .75rem;
+}
+
+.command-palette__input kbd, .command-palette__recent { font-size: .58rem; }
+
+.command-palette__choices {
+  margin: 0;
+  padding: 0 9px;
+  min-height: 0;
+  overflow: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.command-palette__choices li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: .73rem;
+}
+
+.command-palette__choices li[aria-selected=true] {
+  border-color: var(--accent-edge);
+  background: var(--accent-soft);
+}
+
+.command-palette__choices li > span { display: grid; gap: 3px; }
+.command-palette__choices strong { font-weight: 550; }
+.command-palette__choices small { color: var(--journey-muted); font-size: .58rem; }
+.command-palette__recent { flex: none; }
+.command-palette__empty { margin: 0; padding: 10px 18px; font-size: .72rem; color: var(--journey-muted); }
+
+.command-palette__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 11px;
+  padding: 10px 17px;
+  color: var(--journey-muted);
+  font-size: .59rem;
+}
+
+.command-palette__keys span { display: inline-flex; align-items: center; gap: 3px; }

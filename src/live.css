@@ -1,0 +1,100 @@
+.live-wallpaper {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 max(0px, calc(var(--rail-width) - 60px));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.live-wallpaper__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--live-crossfade-time) cubic-bezier(.36, 0, .22, 1);
+}
+
+.live-wallpaper__frame[data-phase=shown] { z-index: 1; opacity: var(--live-opacity); }
+.live-wallpaper__frame[data-phase=leaving] { z-index: 0; }
+.live-wallpaper__frame[data-phase=pending] { z-index: 2; }
+
+.live-wallpaper__frame video {
+  position: absolute;
+  inset: calc(0px - var(--live-overscan));
+  display: block;
+  width: calc(100% + var(--live-overscan) * 2);
+  height: calc(100% + var(--live-overscan) * 2);
+  object-fit: cover;
+  transform: scale(var(--live-scale));
+  filter: blur(var(--live-blur)) brightness(var(--live-brightness)) saturate(var(--live-saturation));
+}
+
+.live-wallpaper__shade {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(0 0 0 / var(--live-darken));
+}
+
+.live-wallpaper__contrast {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--journey-fill) 81%, transparent), transparent 34%),
+    linear-gradient(to top, color-mix(in srgb, var(--journey-fill) 91%, transparent), transparent 67%);
+}
+
+.launcher-shell:has(> .live-wallpaper[data-frame-ready]) .shell-greeting {
+  text-shadow: 0 0 9px var(--journey-fill), 0 1px 5px var(--journey-fill);
+}
+
+.launcher-shell:has(> .live-wallpaper[data-frame-ready]) .shell-activity,
+.launcher-shell:has(> .live-wallpaper[data-frame-ready]) .home-arrangement .shell-subhead,
+.launcher-shell:has(> .live-wallpaper[data-frame-ready]) .shell-quick .shell-subhead {
+  border-radius: 6px;
+  background-color: var(--journey-panel);
+  box-shadow: 0 0 0 5px var(--journey-panel);
+}
+
+.launcher-shell:has(> .live-wallpaper[data-frame-ready][data-panels]) {
+  --live-panel: color-mix(in srgb, var(--journey-panel) var(--live-panel-opacity, 87%), transparent);
+}
+
+.launcher-shell:has(> .live-wallpaper[data-frame-ready][data-panels]) :is(.shell-activity, .shell-subhead) {
+  background-color: var(--live-panel);
+  box-shadow: 0 0 0 5px var(--live-panel);
+}
+
+.launcher-shell:has(> .live-wallpaper[data-frame-ready][data-panels]) :is(.shell-news details, .home-worlds li, .home-worlds p) {
+  background-color: var(--live-panel);
+}
+
+.live-settings {
+  display: grid;
+  gap: 14px;
+}
+
+.live-wallpaper--preview {
+  position: relative;
+  z-index: auto;
+  inset: auto;
+  isolation: isolate;
+  aspect-ratio: 16 / 7;
+  min-height: 114px;
+  border: 1px solid var(--journey-line);
+  border-radius: 8px;
+  background-color: var(--journey-fill);
+}
+
+.live-wallpaper__status {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  margin: 0;
+  padding: 10px 24px;
+  color: var(--journey-muted);
+  text-align: center;
+  font-size: .73rem;
+}

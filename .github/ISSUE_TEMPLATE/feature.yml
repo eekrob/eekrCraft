@@ -1,0 +1,9 @@
+name: Идея
+description: Предложение для eekrCraft
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Задача и ожидаемый результат
+    validations:
+      required: true

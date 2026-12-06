@@ -1,0 +1,20 @@
+name: Ошибка
+description: Воспроизводимая проблема eekrCraft
+title: "[Ошибка] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Версия eekrCraft и ОС
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Шаги, ожидаемое и фактическое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Журнал без токенов и личных данных

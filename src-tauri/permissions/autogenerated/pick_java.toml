@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pick-java"
+description = "Enables the pick_java command without any pre-configured scope."
+commands.allow = ["pick_java"]
+
+[[permission]]
+identifier = "deny-pick-java"
+description = "Denies the pick_java command without any pre-configured scope."
+commands.deny = ["pick_java"]

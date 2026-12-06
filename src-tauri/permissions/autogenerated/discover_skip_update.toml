@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-skip-update"
+description = "Enables the discover_skip_update command without any pre-configured scope."
+commands.allow = ["discover_skip_update"]
+
+[[permission]]
+identifier = "deny-discover-skip-update"
+description = "Denies the discover_skip_update command without any pre-configured scope."
+commands.deny = ["discover_skip_update"]

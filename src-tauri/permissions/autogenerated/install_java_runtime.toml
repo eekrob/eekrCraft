@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-install-java-runtime"
+description = "Enables the install_java_runtime command without any pre-configured scope."
+commands.allow = ["install_java_runtime"]
+
+[[permission]]
+identifier = "deny-install-java-runtime"
+description = "Denies the install_java_runtime command without any pre-configured scope."
+commands.deny = ["install_java_runtime"]

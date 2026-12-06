@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-play-minecraft"
+description = "Enables the play_minecraft command without any pre-configured scope."
+commands.allow = ["play_minecraft"]
+
+[[permission]]
+identifier = "deny-play-minecraft"
+description = "Denies the play_minecraft command without any pre-configured scope."
+commands.deny = ["play_minecraft"]

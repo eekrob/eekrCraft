@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-add-guest-account"
+description = "Enables the add_guest_account command without any pre-configured scope."
+commands.allow = ["add_guest_account"]
+
+[[permission]]
+identifier = "deny-add-guest-account"
+description = "Denies the add_guest_account command without any pre-configured scope."
+commands.deny = ["add_guest_account"]

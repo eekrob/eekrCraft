@@ -1,0 +1,78 @@
+name: Publish signed Windows release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable version tag, e.g. v0.2.0
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+      checkout_ref:
+        required: true
+        type: string
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        required: true
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-publish:
+    if: ${{ github.event_name != 'push' || !contains(github.ref_name, '-') }}
+    runs-on: windows-2022
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RELEASE_CHANNEL: ${{ inputs.channel || 'stable' }}
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Validate release tag and channel
+        run: |
+          $expected = switch ($env:RELEASE_CHANNEL) {
+            stable { '^v\d+\.\d+\.\d+$' }
+            beta { '^v\d+\.\d+\.\d+-beta\.\d+$' }
+            nightly { '^v\d+\.\d+\.\d+-nightly\.\d+$' }
+            default { throw 'Unknown release channel' }
+          }
+          if ($env:RELEASE_TAG -cnotmatch $expected) { throw 'The tag does not match the release channel' }
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: npm ci
+      - run: ./scripts/check-windows.ps1
+      - name: Build signed setup and update metadata
+        env:
+          EEKR_MICROSOFT_CLIENT_ID: ${{ vars.EEKR_MICROSOFT_CLIENT_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: ./scripts/prepare-windows-release.ps1 -Tag $env:RELEASE_TAG -Repository $env:GITHUB_REPOSITORY
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $flags = @()
+          if ($env:RELEASE_CHANNEL -ne 'stable') { $flags += '--prerelease' }
+          $commit = git rev-parse HEAD
+          gh release create $env:RELEASE_TAG --target $commit --title "eekrCraft $env:RELEASE_TAG" --notes-file release/release-notes.md @flags release/eekrCraft-Setup.exe release/eekrCraft-Setup.exe.sig release/latest.json release/SHA256SUMS.txt

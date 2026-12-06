@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-open-link"
+description = "Enables the discover_open_link command without any pre-configured scope."
+commands.allow = ["discover_open_link"]
+
+[[permission]]
+identifier = "deny-discover-open-link"
+description = "Denies the discover_open_link command without any pre-configured scope."
+commands.deny = ["discover_open_link"]

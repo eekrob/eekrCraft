@@ -1,0 +1,71 @@
+.window-chrome {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  display: flex;
+  height: 32px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.window-chrome__drag {
+  flex: 1;
+  min-width: 24px;
+  pointer-events: auto;
+}
+
+.window-chrome__buttons {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  color: var(--journey-text, #f2f2f2);
+  background: var(--journey-fill, #242529);
+  border-bottom-left-radius: 6px;
+  pointer-events: auto;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+.window-chrome__buttons button {
+  display: grid;
+  width: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.window-chrome__buttons button:enabled:is(:hover, :focus-visible) {
+  background: var(--journey-line, #43454d);
+}
+
+.window-chrome__buttons button:focus-visible {
+  outline: 1px solid var(--journey-accent, #a5d6a7);
+  outline-offset: -2px;
+}
+
+.window-chrome__buttons button:disabled {
+  opacity: .43;
+  cursor: default;
+}
+
+.window-chrome__buttons .window-chrome__close:is(:hover, :focus-visible) {
+  background: #ab2634;
+  color: #fff;
+}
+
+.theme-provider[data-reduced] .window-chrome__buttons {
+  transition: none;
+}
+
+.window-chrome__error {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  max-width: min(390px, calc(100vw - 24px));
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: #242529;
+  color: #ffbec2;
+  font-size: .73rem;
+}

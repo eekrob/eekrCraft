@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-install-pack"
+description = "Enables the discover_install_pack command without any pre-configured scope."
+commands.allow = ["discover_install_pack"]
+
+[[permission]]
+identifier = "deny-discover-install-pack"
+description = "Denies the discover_install_pack command without any pre-configured scope."
+commands.deny = ["discover_install_pack"]

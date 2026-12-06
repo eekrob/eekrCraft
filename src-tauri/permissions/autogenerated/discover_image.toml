@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-image"
+description = "Enables the discover_image command without any pre-configured scope."
+commands.allow = ["discover_image"]
+
+[[permission]]
+identifier = "deny-discover-image"
+description = "Denies the discover_image command without any pre-configured scope."
+commands.deny = ["discover_image"]

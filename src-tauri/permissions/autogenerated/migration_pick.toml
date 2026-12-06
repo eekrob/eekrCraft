@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-migration-pick"
+description = "Enables the migration_pick command without any pre-configured scope."
+commands.allow = ["migration_pick"]
+
+[[permission]]
+identifier = "deny-migration-pick"
+description = "Denies the migration_pick command without any pre-configured scope."
+commands.deny = ["migration_pick"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-favorite"
+description = "Enables the discover_favorite command without any pre-configured scope."
+commands.allow = ["discover_favorite"]
+
+[[permission]]
+identifier = "deny-discover-favorite"
+description = "Denies the discover_favorite command without any pre-configured scope."
+commands.deny = ["discover_favorite"]

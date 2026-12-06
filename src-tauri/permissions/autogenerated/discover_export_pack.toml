@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-export-pack"
+description = "Enables the discover_export_pack command without any pre-configured scope."
+commands.allow = ["discover_export_pack"]
+
+[[permission]]
+identifier = "deny-discover-export-pack"
+description = "Denies the discover_export_pack command without any pre-configured scope."
+commands.deny = ["discover_export_pack"]

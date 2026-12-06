@@ -1,0 +1,21 @@
+name: Publish Beta
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Beta tag, e.g. v0.2.0-beta.2
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  beta:
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ inputs.tag }}
+      channel: beta
+      checkout_ref: ${{ github.sha }}
+    secrets: inherit

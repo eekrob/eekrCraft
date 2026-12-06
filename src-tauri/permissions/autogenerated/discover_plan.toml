@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discover-plan"
+description = "Enables the discover_plan command without any pre-configured scope."
+commands.allow = ["discover_plan"]
+
+[[permission]]
+identifier = "deny-discover-plan"
+description = "Denies the discover_plan command without any pre-configured scope."
+commands.deny = ["discover_plan"]

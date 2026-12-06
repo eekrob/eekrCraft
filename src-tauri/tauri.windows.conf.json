@@ -1,0 +1,28 @@
+{
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhDNEYzMzRFMjE3M0IyMzAKUldRd3NuTWhUak5Qak5QQVZUMlFIcVlVbXNKUTlTT2lhYW1ybVFZalhaVVhPdVpJMGpyWGhqeE4K",
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  },
+  "bundle": {
+    "targets": ["nsis"],
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Russian", "English"],
+        "displayLanguageSelector": true,
+        "startMenuFolder": "eekrCraft",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "windows/setup-sidebar.bmp",
+        "headerImage": "windows/setup-header.bmp",
+        "uninstallerHeaderImage": "windows/setup-header.bmp",
+        "template": "windows/installer.nsi"
+      }
+    }
+  }
+}

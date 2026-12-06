@@ -1,0 +1,16 @@
+.skin-manager { display: grid; gap: 12px; }
+.skin-manager__library { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.skin-manager__library li { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.skin-manager__library li > button:first-child { flex: 1 1 110px; justify-content: flex-start; overflow-wrap: anywhere; }
+.skin-manager__library button[aria-pressed=true] { border-color: var(--journey-accent); }
+.skin-manager__library small { color: var(--journey-muted); margin-inline-start: auto; }
+.skin-stage {
+  position: relative; min-height: 232px; overflow: hidden; touch-action: none; cursor: grab; perspective: 700px;
+  border: 1px solid var(--journey-line); border-radius: 9px;
+  background: radial-gradient(ellipse at center, var(--journey-well), var(--journey-fill) 80%);
+}
+.skin-stage:active { cursor: grabbing; }
+.skin-model, .skin-part { position: absolute; transform-style: preserve-3d; }
+.skin-model { left: 50%; top: 50%; }
+.skin-face { position: absolute; backface-visibility: hidden; }
+.skin-face > div { width: 100%; height: 100%; image-rendering: pixelated; background-repeat: no-repeat; }

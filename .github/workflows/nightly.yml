@@ -1,0 +1,35 @@
+name: Publish Nightly
+
+on:
+  schedule:
+    - cron: '25 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+          persist-credentials: false
+      - id: version
+        shell: bash
+        run: |
+          base=$(jq -r '.version | split("-")[0]' src-tauri/tauri.conf.json)
+          IFS=. read -r major minor patch <<< "$base"
+          printf 'tag=v%s.%s.%s-nightly.%s\ncommit=%s\n' "$major" "$minor" "$((patch + 1))" "$(date -u +%Y%m%d%H%M%S)" "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  nightly:
+    needs: version
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+      channel: nightly
+      checkout_ref: ${{ needs.version.outputs.commit }}
+    secrets: inherit
