@@ -27,7 +27,11 @@ export function useMicrosoftLogin() {
     }
   }
   const cancel = () => { void desktop.cancelMicrosoftLogin().catch((failure: unknown) => setError(errorMessage(failure))) }
-  return { busy, stage, error, login, cancel }
+  const openOfficial = () => {
+    setError('')
+    void desktop.openOfficialMinecraft().catch((failure: unknown) => setError(errorMessage(failure)))
+  }
+  return { busy, stage, error, login, cancel, openOfficial }
 }
 
 export function AccountSkin({ account, fallback }: { account: Account; fallback?: ReactNode }) {
@@ -62,7 +66,9 @@ export function AccountSkin({ account, fallback }: { account: Account; fallback?
   </span>
 }
 
-export function AccountPanel({ account, accounts }: { account: Account; accounts: Account[] }) {
+export function AccountPanel({ account, accounts, microsoftLoginAvailable }: {
+  account: Account; accounts: Account[]; microsoftLoginAvailable: boolean
+}) {
   const [guest, setGuest] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -80,6 +86,20 @@ export function AccountPanel({ account, accounts }: { account: Account; accounts
     }
   }
   return <div className="game-panel">
+    <h3>Microsoft · Minecraft: Java Edition</h3>
+    <p>{microsoftLoginAvailable ? 'Вход откроется в браузере. После подтверждения вернитесь в eekrCraft.'
+      : 'Вход в eekrCraft ожидает одобрения Microsoft. Сейчас для игры можно войти в официальном Minecraft Launcher.'}</p>
+    <div className="shell-inline">
+      {microsoftLoginAvailable
+        ? <button className="shell-button shell-button--primary" type="button" disabled={busy || oauth.busy}
+          onClick={() => void oauth.login(() => undefined)}>Войти через Microsoft</button>
+        : <button className="shell-button shell-button--primary" type="button" disabled={!desktop.available}
+          onClick={oauth.openOfficial}>Официальный Minecraft Launcher ↗</button>}
+      {oauth.busy && <button className="shell-button" type="button" onClick={oauth.cancel}>Отмена</button>}
+    </div>
+    {oauth.stage && <p role="status">{oauth.stage}</p>}
+    {(error || oauth.error) && <p role="alert">{error || oauth.error}</p>}
+    <h3>Аккаунты eekrCraft</h3>
     <div className="shell-list">{(accounts.length ? accounts : [account]).map((entry) => <div key={entry.id ?? entry.name}>
       <AccountSkin account={entry} />
       <span><strong>{entry.name}</strong><small>{entry.kind === 'microsoft' ? 'Microsoft · доступ проверен при входе' : 'Локальный аккаунт'}</small></span>
@@ -104,12 +124,5 @@ export function AccountPanel({ account, accounts }: { account: Account; accounts
       </label>
       <button className="shell-button" type="submit" disabled={!validNickname(guest) || !desktop.available || busy || oauth.busy}>Добавить гостя</button>
     </form>
-    <div className="shell-inline">
-      <button className="shell-button shell-button--primary" type="button" disabled={!desktop.available || busy || oauth.busy}
-        onClick={() => void oauth.login(() => undefined)}>Войти через Microsoft</button>
-      {oauth.busy && <button className="shell-button" type="button" onClick={oauth.cancel}>Отмена</button>}
-    </div>
-    {oauth.stage && <p role="status">{oauth.stage}</p>}
-    {(error || oauth.error) && <p role="alert">{error || oauth.error}</p>}
   </div>
 }

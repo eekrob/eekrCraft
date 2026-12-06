@@ -467,6 +467,7 @@ impl Core {
             completion,
             profiles: store.profiles,
             accounts: store.accounts,
+            microsoft_login_available: accounts::microsoft_login_available(),
             active_profile_id: store.active_profile_id,
             components: COMPONENTS,
         }

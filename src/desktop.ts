@@ -9,6 +9,7 @@ export type AppState = {
   completion: Completion | null
   profiles: LocalProfile[]
   accounts: Account[]
+  microsoftLoginAvailable: boolean
   activeProfileId: string | null
   components: { name: string; stage: 'available' | 'deferred' }[]
 }
@@ -31,9 +32,11 @@ export type ManagedRuntime = { id: string; installation: JavaInstallation; size:
 export type JavaDiscoveryProgress = { checked: number; total: number; found: number }
 export type MinecraftVersionKind = 'release' | 'snapshot' | 'old_beta' | 'old_alpha'
 export type MinecraftVersionManifest = {
+  cached: boolean
   latest: { release: string; snapshot: string }
   versions: { id: string; type: MinecraftVersionKind; releaseTime: string }[]
 }
+export type InstallationReceipt = { verifiedAt: number }
 export type GameInventory = { modFiles: string[]; worlds: string[] }
 export type WindowStatus = { maximized: boolean; fullscreen: boolean }
 export type WindowAction = 'minimize' | 'toggleMaximize' | 'toggleFullscreen' | 'exitFullscreen' | 'close'
@@ -63,6 +66,7 @@ export const desktop = {
   microsoftLogin: (onProgress: (stage: string) => void) =>
     command<Account>('microsoft_login', { progress: new Channel(onProgress) }),
   cancelMicrosoftLogin: () => command<void>('cancel_microsoft_login'),
+  openOfficialMinecraft: () => command<void>('open_official_minecraft'),
   addGuest: (name: string) => command<AppState>('add_guest_account', { name }),
   selectAccount: (id: string) => command<AppState>('select_account', { id }),
   removeAccount: (id: string) => command<AppState>('remove_account', { id }),
@@ -82,6 +86,9 @@ export const desktop = {
   installManagedJava: (major: number) => command<JavaInstallation>('install_java_runtime', { major }),
   removeManagedJava: (id: string) => command<void>('remove_managed_java', { id }),
   minecraftVersions: () => command<MinecraftVersionManifest>('minecraft_versions'),
+  minecraftInstallation: (id: string) => command<InstallationReceipt | null>('minecraft_installation', { id }),
+  createDownloadProfile: (minecraft: string, loader: Loader, loaderVersion: string) =>
+    command<LocalProfile>('create_download_profile', { minecraft, loader, loaderVersion }),
   minecraftLoaderVersions: (loader: Loader, minecraft: string) =>
     command<string[]>('minecraft_loader_versions', { loader, minecraft }),
   openGameDirectory: () => command<void>('open_game_directory'),

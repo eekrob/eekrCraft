@@ -449,3 +449,9 @@
   background-position: 14.2857% 14.2857%;
 }
 .account-skin > span { background-position: 71.4286% 14.2857%; }
+.version-downloads__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 12px;
+}
+.version-downloads__filters .control-field > span { display: flex; align-items: center; gap: 7px; }

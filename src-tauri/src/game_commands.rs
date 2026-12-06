@@ -1,15 +1,15 @@
 use crate::{
     commands::chosen_path,
-    models::{AppState, GameBehavior, JavaInstallation, Profile, unix_now},
+    models::{AppState, GameBehavior, JavaInstallation, Loader, LocalProfile, Profile, unix_now},
     services::{
         accounts::MicrosoftAuth,
         core::Core,
-        launch::{GameExit, LaunchProgress, LaunchStage, Launcher, MinecraftVersions},
+        launch::{GameExit, LaunchProgress, LaunchStage, Launcher, VersionCatalog},
         runtime, storage, worlds,
     },
     window,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
     fs,
     io::{self, Read, Seek, SeekFrom},
@@ -111,9 +111,12 @@ pub fn open_launcher(app: AppHandle) {
 
 #[tauri::command]
 pub async fn minecraft_versions(
+    core: State<'_, Core>,
     launcher: State<'_, Launcher>,
-) -> Result<MinecraftVersions, String> {
-    launcher.versions().await
+) -> Result<VersionCatalog, String> {
+    launcher
+        .versions(&core.state().await?.settings.paths.minecraft)
+        .await
 }
 
 #[tauri::command]
@@ -133,11 +136,94 @@ pub async fn install_minecraft(
     progress: Channel<LaunchProgress>,
 ) -> Result<(), String> {
     let (settings, profile, _) = core.launch_context(&id).await?;
+    let receipt_path = installation_path(&settings.paths, &profile);
+    let receipt = InstallationReceipt {
+        minecraft: profile.profile.minecraft.clone(),
+        loader: profile.profile.loader,
+        loader_version: profile.profile.loader_version.clone(),
+        verified_at: unix_now(),
+    };
     launcher
         .install(settings, profile, move |entry| {
             let _ = progress.send(entry);
         })
-        .await
+        .await?;
+    tokio::task::spawn_blocking(move || {
+        let receipt = InstallationReceipt {
+            verified_at: unix_now(),
+            ..receipt
+        };
+        storage::write_json(&receipt_path, &receipt)
+    })
+    .await
+    .map_err(io_error)?
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallationReceipt {
+    minecraft: String,
+    loader: Loader,
+    loader_version: String,
+    verified_at: u64,
+}
+
+fn installation_path(paths: &crate::models::GamePaths, profile: &LocalProfile) -> PathBuf {
+    profile
+        .game_directory(paths)
+        .join(".eekrcraft-installation.json")
+}
+
+#[tauri::command]
+pub async fn minecraft_installation(
+    core: State<'_, Core>,
+    id: String,
+) -> Result<Option<InstallationReceipt>, String> {
+    let (settings, profile, _) = core.launch_context(&id).await?;
+    let path = installation_path(&settings.paths, &profile);
+    if !storage::is_inventory_file(&path) {
+        return Ok(None);
+    }
+    let receipt = storage::read_json::<InstallationReceipt>(&path).await?;
+    Ok(receipt.filter(|receipt| {
+        receipt.minecraft == profile.profile.minecraft
+            && receipt.loader == profile.profile.loader
+            && receipt.loader_version == profile.profile.loader_version
+    }))
+}
+
+#[tauri::command]
+pub async fn create_download_profile(
+    app: AppHandle,
+    core: State<'_, Core>,
+    minecraft: String,
+    loader: Loader,
+    loader_version: String,
+) -> Result<LocalProfile, String> {
+    let name = match loader {
+        Loader::Vanilla => format!("Minecraft {minecraft}"),
+        _ => format!("{minecraft} · {loader:?}"),
+    }
+    .chars()
+    .take(36)
+    .collect();
+    let profile = Profile {
+        name,
+        minecraft,
+        loader,
+        loader_version,
+        source: Some("Каталог Minecraft".into()),
+        ..Profile::default()
+    };
+    let (id, state) = core.create_profile(profile, true).await?;
+    let created = state
+        .profiles
+        .iter()
+        .find(|item| item.id == id)
+        .cloned()
+        .ok_or_else(|| "Созданный профиль не найден.".to_owned())?;
+    let _ = app.emit("launcher-state-changed", state);
+    Ok(created)
 }
 
 #[tauri::command]

@@ -16,6 +16,13 @@ use tokio::sync::watch;
 use tokio::task::JoinSet;
 use transfer::{CANCELLED, Hash, Signal, SignalReceiver, Transfer};
 
+#[derive(Serialize)]
+pub struct VersionCatalog {
+    #[serde(flatten)]
+    manifest: MinecraftVersions,
+    cached: bool,
+}
+
 pub const STATUS: ComponentStatus = ComponentStatus {
     name: "eekrLaunch",
     stage: ComponentStage::Available,
@@ -135,8 +142,30 @@ impl Launcher {
         Self::default()
     }
 
-    pub async fn versions(&self) -> Result<MinecraftVersions, String> {
-        Transfer::new()?.metadata(metadata::VERSION_MANIFEST).await
+    pub async fn versions(&self, directory: &Path) -> Result<VersionCatalog, String> {
+        let shared = directory.join("shared");
+        let cache = shared.join("version_manifest.json");
+        let online = Transfer::new()?.metadata(metadata::VERSION_MANIFEST).await;
+        match online {
+            Ok(manifest) => {
+                if transfer::ensure_directory(&shared).await.is_ok()
+                    && let Ok(raw) = serde_json::to_vec(&manifest)
+                {
+                    let _ = tokio::task::spawn_blocking(move || write_atomic(&cache, &raw)).await;
+                }
+                Ok(VersionCatalog {
+                    manifest,
+                    cached: false,
+                })
+            }
+            Err(error) => {
+                let manifest = read_json(&cache).await.map_err(|_| error)?;
+                Ok(VersionCatalog {
+                    manifest,
+                    cached: true,
+                })
+            }
+        }
     }
 
     pub async fn loader_versions(

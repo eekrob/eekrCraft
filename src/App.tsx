@@ -3,6 +3,7 @@ import { animate, AnimatePresence, cubicBezier, motion, MotionConfig, useMotionV
 import type { MotionStyle, MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { desktop } from './desktop'
+import startupIcon from '../src-tauri/icons/128x128.png'
 import { useMicrosoftLogin } from './AccountPanel'
 import { GamePanel, gameApi, useGameLauncher } from './GamePanel'
 import { FinishSequence, JourneyHeader, settle } from './JourneyScene'
@@ -51,9 +52,15 @@ const initialQuickProfile = desktop.available ? gameApi.quickProfile().catch(() 
 
 export function App() {
   const { workspace, error, retry } = useInitialWorkspace()
+  const [splashElapsed, setSplashElapsed] = useState(!desktop.available)
   const [quickId, setQuickId] = useState<string | null | undefined>(undefined)
   const game = useGameLauncher()
   const started = useRef<string | null>(null)
+  useEffect(() => {
+    if (!desktop.available) return
+    const timer = window.setTimeout(() => setSplashElapsed(true), 500)
+    return () => window.clearTimeout(timer)
+  }, [])
   useEffect(() => {
     let active = true
     void initialQuickProfile.then((id) => { if (active) setQuickId(id) })
@@ -66,12 +73,16 @@ export function App() {
       void game.operation(quickProfile, true)
     }
   }, [game.operation, quickProfile])
-  if (!workspace || quickId === undefined) return <>
+  if (!workspace || quickId === undefined || !splashElapsed) return <>
     <WindowChrome />
-    <main className="desktop-startup" aria-busy={!error}>
-      <h1><Wordmark /></h1>
-      <p role="status">{error || 'Загружаем настройки…'}</p>
-      {error && <button className="start-button" type="button" onClick={retry}>Повторить</button>}
+    <main className="launch-splash" aria-busy={!error}>
+      <div className="launch-splash__content">
+        <img className="launch-splash__icon" src={startupIcon} alt="" />
+        <h1><span>eekr</span>Craft</h1>
+        {!error && <div className="launch-splash__progress" aria-hidden="true" />}
+        <p role={error ? 'alert' : 'status'}>{error || 'Читаем настройки и профили…'}</p>
+        {error && <button className="start-button" type="button" onClick={retry}>Повторить</button>}
+      </div>
     </main>
   </>
   if (quickId !== null) return <ThemeProvider palette={paletteFor(workspace.settings, false)} reduced={workspace.settings.reduced}>
@@ -213,7 +224,8 @@ function LauncherWorkspace({ initial, game }: { initial: Workspace; game: Return
       if (desktop.available) await beforeLauncherClose()
     }} />
     <SystemPreferencesProvider defaultPaths={workspace.defaultPaths}>
-    {showDone && workspace.completion ? <LauncherShell account={workspace.completion.account} accounts={workspace.accounts} game={game} settings={settings}
+    {showDone && workspace.completion ? <LauncherShell account={workspace.completion.account} accounts={workspace.accounts}
+      microsoftLoginAvailable={workspace.microsoftLoginAvailable} game={game} settings={settings}
       updateSettings={updateSettings} reduced={reduced} resetFirstRun={resetFirstRun} profiles={workspace.profiles}
       savedPaths={workspace.settings.paths}
       selectedProfileId={workspace.activeProfileId} saveProfile={saveProfile} selectProfile={selectProfile}
@@ -273,12 +285,13 @@ function LauncherWorkspace({ initial, game }: { initial: Workspace; game: Return
             <motion.div style={{ opacity: authOpacity, y: authEntrance }}>
               <motion.button className="auth-button auth-button--microsoft" type="button" disabled={!desktop.available || oauth.busy}
                 aria-describedby="microsoft-status" whileTap={reduced ? undefined : buttonFeedback}
-                onClick={() => void oauth.login((verified) => {
+                onClick={() => workspace.microsoftLoginAvailable ? void oauth.login((verified) => {
                   setAccount(verified)
                   setNicknameRequested(false)
                   navigate('settings')
-                })}>
-                <MicrosoftMark /><span>{oauth.busy ? 'Вход через Microsoft…' : 'Войти через Microsoft'}</span>
+                }) : oauth.openOfficial()}>
+                <MicrosoftMark /><span>{oauth.busy ? 'Вход через Microsoft…' : workspace.microsoftLoginAvailable
+                  ? 'Войти через Microsoft' : 'Официальный Minecraft Launcher ↗'}</span>
               </motion.button>
             </motion.div>
             <motion.div style={{ opacity: guestOpacity, y: guestEntrance }}>
@@ -288,7 +301,9 @@ function LauncherWorkspace({ initial, game }: { initial: Workspace; game: Return
               </motion.button>
             </motion.div>
             <p className="auth-note" id="microsoft-status" role={oauth.error ? 'alert' : 'status'}>
-              {oauth.error || oauth.stage || (desktop.available ? 'Вход Microsoft откроется в системном браузере.' : 'Вход доступен в настольном приложении.')}
+              {oauth.error || oauth.stage || (workspace.microsoftLoginAvailable
+                ? 'Вход Microsoft откроется в системном браузере.'
+                : 'Скачать Minecraft в eekrCraft можно как гость. Для входа пока используйте официальный лаунчер.')}
             </p>
             {oauth.busy && <button className="shell-button" type="button" onClick={oauth.cancel}>Отменить вход</button>}
           </motion.section>

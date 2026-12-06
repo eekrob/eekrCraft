@@ -7,9 +7,19 @@
     <meta name="description" content="Лаунчер eekrCraft" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23242529'/%3E%3Cpath d='M9 17h14v-2a7 7 0 0 0-14 0v2a7 7 0 0 0 12 5' fill='none' stroke='%2381C784' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <title>eekrCraft</title>
+    <link rel="stylesheet" href="/src/startup.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="launch-splash" aria-busy="true">
+        <div class="launch-splash__content">
+          <img class="launch-splash__icon" alt="" src="/src-tauri/icons/128x128.png" />
+          <h1><span>eekr</span>Craft</h1>
+          <div class="launch-splash__progress" aria-hidden="true"></div>
+          <p role="status">Запускаем лаунчер…</p>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

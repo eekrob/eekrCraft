@@ -3,7 +3,7 @@ import { listen } from '@tauri-apps/api/event'
 import { Activity, Download, FolderOpen, Play, Square, Terminal } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { command, desktop } from './desktop'
-import type { JavaInstallation, LocalProfile } from './desktop'
+import type { InstallationReceipt, JavaInstallation, LocalProfile } from './desktop'
 import { errorMessage } from './useWorkspace'
 import type { Account } from './onboarding'
 
@@ -33,10 +33,12 @@ export function useGameLauncher() {
   const [exit, setExit] = useState<Exit | null>(null)
   const [installed, setInstalled] = useState<string | null>(null)
   const [logs, setLogs] = useState<string[]>([])
+  const [target, setTarget] = useState<LocalProfile>()
   const pending = useRef(false)
   const operation = useCallback(async (profile: LocalProfile, play: boolean) => {
     if (pending.current) return
     pending.current = true
+    setTarget(profile)
     setActive(true)
     setError('')
     setExit(null)
@@ -68,51 +70,72 @@ export function useGameLauncher() {
       setError(errorMessage(failure))
     }
   }
-  return { progress, active, error, exit, installed, logs, operation, interrupt }
+  return { progress, active, error, exit, installed, target, logs, operation, interrupt }
 }
 
 type Game = ReturnType<typeof useGameLauncher>
 
-export function GamePanel({ profile, account, game, compact, open }: {
+export function GamePanel({ profile, account, game, compact, open, onAccount, onVersions }: {
   profile?: LocalProfile
   account?: Account
   game: Game
   compact?: boolean
   open?: () => void
+  onAccount?: () => void
+  onVersions?: () => void
 }) {
   const [confirmStop, setConfirmStop] = useState(false)
-  const running = game.active && game.progress?.stage === 'running'
-  const percent = game.progress?.total
-    ? Math.min(game.progress.completed / game.progress.total, 1)
+  const [receipt, setReceipt] = useState<{ key: string; value: InstallationReceipt | null }>()
+  const id = profile?.id
+  const key = `${id}/${profile?.minecraft}/${profile?.loader}/${profile?.loaderVersion}`
+  const installed = game.installed
+  useEffect(() => {
+    if (!id || compact || !desktop.available) return
+    let active = true
+    void desktop.minecraftInstallation(id).then((value) => {
+      if (active) setReceipt({ key, value })
+    }, () => { if (active) setReceipt({ key, value: null }) })
+    return () => { active = false }
+  }, [compact, id, installed, key, game.active])
+  const progress = compact || game.progress?.profileId === id ? game.progress : null
+  const running = game.active && progress?.stage === 'running'
+  const percent = progress?.total
+    ? Math.min(progress.completed / progress.total, 1)
     : undefined
+  const verifiedAt = receipt?.key === key ? receipt.value?.verifiedAt : undefined
   return <section className={compact ? 'compact-launch' : 'game-panel'}>
     <h1 className="shell-greeting">{compact ? 'eekrCraft' : 'Запуск Minecraft'}</h1>
     <p>{profile ? `${profile.name} · Minecraft ${profile.minecraft} · ${profile.loader}` : 'Игровой профиль не выбран.'}</p>
+    {!compact && onVersions && <div className="shell-inline">
+      <button className="shell-button" type="button" onClick={onVersions}><Download size={16} /> Выбрать и скачать версию</button>
+    </div>}
+    {!compact && verifiedAt && !game.active ? <p className="shell-note">Файлы проверены {new Intl.DateTimeFormat('ru', {
+      dateStyle: 'medium', timeStyle: 'short',
+    }).format(verifiedAt * 1000)}</p> : null}
     {!compact && profile && <div className="shell-inline">
       <button className="shell-button shell-button--primary" type="button" disabled={!desktop.available || game.active || account?.kind !== 'microsoft'}
         onClick={() => void game.operation(profile, true)}><Play size={16} /> Играть</button>
       <button className="shell-button" type="button" disabled={!desktop.available || game.active}
-        onClick={() => void game.operation(profile, false)}><Download size={16} /> Установить или проверить файлы</button>
-      {account?.kind !== 'microsoft' && <p className="shell-note">Для игры войдите в Microsoft-аккаунт с доступом к Java Edition.</p>}
+        onClick={() => void game.operation(profile, false)}><Download size={16} /> {verifiedAt ? 'Проверить файлы' : 'Скачать файлы профиля'}</button>
+      {account?.kind !== 'microsoft' && onAccount && <button className="shell-button" type="button" onClick={onAccount}>Вход Microsoft</button>}
     </div>}
-    {game.progress && <div className="game-progress" role="status">
-      <strong>{game.progress.message}</strong>
+    {progress && <div className="game-progress" role="status">
+      <strong>{progress.message}</strong>
       {game.active && !running && <progress max={1} value={percent} aria-label="Ход подготовки Minecraft" />}
-      {game.progress.total > 0 && <span>{game.progress.completed} / {game.progress.total}</span>}
+      {progress.total > 0 && <span>{progress.completed} из {progress.total} файлов на этом этапе</span>}
     </div>}
-    {game.error && <p className="shell-note" role="alert">{game.error}</p>}
-    {game.installed && <p role="status">Установка профиля проверена.</p>}
-    {game.exit && <p role="status">Minecraft завершил работу. Код {game.exit.code ?? '—'}. Сессия {Math.round(game.exit.seconds / 60)} мин.</p>}
+    {progress && game.error && <p className="shell-note" role="alert">{game.error}</p>}
+    {progress && game.exit && <p role="status">Minecraft завершил работу. Код {game.exit.code ?? '—'}. Сессия {Math.round(game.exit.seconds / 60)} мин.</p>}
     <div className="shell-inline">
-      {game.active && !running && <button className="shell-button" type="button"
-        disabled={game.progress?.stage === 'checkingAccount'} onClick={() => void game.interrupt(false)}>Отменить подготовку</button>}
+      {game.active && progress && !running && <button className="shell-button" type="button"
+        disabled={progress.stage === 'checkingAccount'} onClick={() => void game.interrupt(false)}>Отменить подготовку</button>}
       {running && (confirmStop
         ? <><button className="shell-button" type="button" onClick={() => { setConfirmStop(false); void game.interrupt(true) }}>Остановить Minecraft</button>
           <button className="shell-button" type="button" onClick={() => setConfirmStop(false)}>Продолжить игру</button></>
         : <button className="shell-button" type="button" onClick={() => setConfirmStop(true)}><Square size={15} /> Остановить…</button>)}
       {open && <button className="shell-button" type="button" onClick={open}>Открыть лаунчер</button>}
     </div>
-    {game.logs.length > 0 && <details className="game-console" open={compact ? undefined : true}>
+    {progress && game.logs.length > 0 && <details className="game-console" open={compact ? undefined : true}>
       <summary><Terminal size={16} /> Консоль Minecraft</summary>
       <pre>{game.logs.join('\n')}</pre>
     </details>}

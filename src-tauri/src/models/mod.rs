@@ -275,6 +275,7 @@ pub struct AppState {
     pub completion: Option<Completion>,
     pub profiles: Vec<LocalProfile>,
     pub accounts: Vec<Account>,
+    pub microsoft_login_available: bool,
     pub active_profile_id: Option<String>,
     pub components: &'static [ComponentStatus],
 }

@@ -83,8 +83,19 @@ fn client_id() -> Result<String, String> {
         .or_else(|| option_env!("EEKR_MICROSOFT_CLIENT_ID").map(str::to_owned))
         .unwrap_or_default();
     Uuid::parse_str(value.trim()).map(|id| id.to_string()).map_err(|_| {
-        "Задайте собственный EEKR_MICROSOFT_CLIENT_ID с разрешением Minecraft Services. См. документацию eekrCraft.".into()
+        "Вход в eekrCraft станет доступен после одобрения приложения Microsoft. Для игры сейчас можно войти в официальном Minecraft Launcher.".into()
     })
+}
+
+pub fn microsoft_login_available() -> bool {
+    client_id().is_ok()
+}
+
+#[tauri::command]
+pub fn open_official_minecraft(app: AppHandle) -> Result<(), String> {
+    app.opener()
+        .open_url("https://www.minecraft.net/download", None::<&str>)
+        .map_err(|_| "Не удалось открыть страницу Minecraft Launcher.".into())
 }
 
 fn http() -> Result<Client, String> {

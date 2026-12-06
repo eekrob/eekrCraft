@@ -27,6 +27,7 @@ import { SettingsManager } from './SettingsPage'
 import type { SettingsCategory } from './SettingsPage'
 import { useGameInventory } from './useGameInventory'
 import { useUpdateCenter } from './UpdatePanel'
+import { VersionDownloads } from './VersionDownloads'
 import riverArtwork from './assets/river-dawn.webp'
 import './launcher.css'
 
@@ -39,6 +40,7 @@ export type SavedProfile = LocalProfile
 export type LauncherShellProps = {
   account: Account
   accounts: Account[]
+  microsoftLoginAvailable: boolean
   game: ReturnType<typeof useGameLauncher>
   settings: Settings
   savedPaths?: Settings['paths']
@@ -67,6 +69,7 @@ const routes = {
   create: { section: 'play', action: 'new' },
   edit: { section: 'play', action: 'edit' },
   launch: { section: 'play', action: 'launch' },
+  versions: { section: 'play', action: 'version' },
   activity: { section: 'home', action: 'activity' },
   news: { section: 'home', action: 'news' },
   addServer: { section: 'servers', action: 'create' },
@@ -128,7 +131,9 @@ function AccountManager({ account, accounts, navigate, select, updateVersion }: 
               setPanel(null)
               select(entry.id!)
             }}>{entry.name} · {entry.kind === 'microsoft' ? 'Microsoft' : 'Гость'}</button>)}
-          <button type="button" className="shell-button" onClick={() => { setPanel(null); navigate(routes.account) }}>Управление аккаунтами</button>
+          <button type="button" className="shell-button" onClick={() => { setPanel(null); navigate(routes.account) }}>
+            {account.kind === 'guest' ? 'Вход Microsoft' : 'Управление аккаунтами'}
+          </button>
         </>
         : <><strong>Уведомления</strong>{updateVersion
           ? <button type="button" className="shell-button" onClick={() => { setPanel(null); navigate({ section: 'settings', action: 'updates' }) }}>
@@ -220,7 +225,11 @@ function Home({ account, activeProfile, modCount, worlds, preferences, navigate,
               <button type="button" className="shell-button shell-button--primary" onClick={() => navigate(routes.launch)}><Play size={16} aria-hidden="true" />Играть</button>
               <button type="button" className="shell-button shell-button--hero" onClick={() => navigate(routes.edit)}><Pencil size={15} aria-hidden="true" />Изменить</button>
               <button type="button" className="shell-button shell-button--hero" onClick={() => navigate(routes.profiles)}>Другой профиль<ChevronRight size={15} aria-hidden="true" /></button>
-            </> : <button type="button" className="shell-button shell-button--primary" onClick={() => navigate(routes.create)}><Plus size={16} aria-hidden="true" />Создать профиль</button>}
+            </> : null}
+            <button type="button" className={`shell-button ${activeProfile ? 'shell-button--hero' : 'shell-button--primary'}`}
+              onClick={() => navigate(routes.versions)}>Скачать Minecraft</button>
+            {account.kind === 'guest' && <button type="button" className="shell-button shell-button--hero"
+              onClick={() => navigate(routes.account)}>Вход Microsoft</button>}
           </div>
         </div>
       </section>,
@@ -259,17 +268,16 @@ function ProfileManager({ action, active, profiles, accounts, settings, reduced,
   run: RunOperation
   pending: boolean
 }) {
-  const versionOnly = action === 'version' && active !== undefined
-  const edit = (action === 'edit' || versionOnly) ? active : undefined
+  const edit = action === 'edit' ? active : undefined
   const [profile, setProfile] = useState<Profile>(() => edit ? { ...edit } : { ...defaultProfile })
   const [deleting, setDeleting] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('active')
   const [notice, setNotice] = useState('')
 
-  if (action === 'new' || action === 'edit' || action === 'version') {
+  if (action === 'new' || action === 'edit') {
       return <ProfileEditor profile={profile} setProfile={setProfile} accounts={accounts} manualJava={`Java ${settings.javaVersion}`} reduced={reduced} pending={pending}
-        title={versionOnly ? 'Версия Minecraft' : edit ? 'Редактировать профиль' : 'Создать профиль'}
+        title={edit ? 'Редактировать профиль' : 'Создать профиль'}
         submitLabel={edit ? 'Сохранить профиль' : 'Создать профиль'} onCancel={() => navigate(routes.profiles)}
         onSubmit={() => { if (!pending) void run(() => save(edit?.id ?? null, { ...profile, name: profile.name.trim() })).then((ok) => { if (ok) navigate(routes.profiles) }) }} />
   }
@@ -347,12 +355,14 @@ function ProfileManager({ action, active, profiles, accounts, settings, reduced,
   </>
 }
 
-export function LauncherShell({ account, accounts, game, settings, savedPaths, updateSettings, reduced, resetFirstRun, profiles, selectedProfileId,
+export function LauncherShell({ account, accounts, microsoftLoginAvailable, game, settings, savedPaths, updateSettings, reduced, resetFirstRun, profiles, selectedProfileId,
   saveProfile, selectProfile, deleteProfile, openGameFolder, version }: LauncherShellProps) {
   const navigation = useNavigationController()
   const { route, navigate, back, direction, previous } = navigation
   const activeProfile = profiles.find(({ id }) => id === selectedProfileId)
   const gameAccount = activeProfile?.accountId ? accounts.find(({ id }) => id === activeProfile.accountId) : account
+  const launchProfile = game.active ? game.target ?? activeProfile : activeProfile
+  const launchAccount = launchProfile?.accountId ? accounts.find(({ id }) => id === launchProfile.accountId) : account
   const inventory = useGameInventory(savedPaths ?? settings.paths, selectedProfileId, activeProfile?.lastPlayedAt)
   const updates = useUpdateCenter(settings)
   const [operationError, setOperationError] = useState('')
@@ -411,7 +421,19 @@ export function LauncherShell({ account, accounts, game, settings, savedPaths, u
       break
     case 'play':
       page = route.action === 'launch'
-        ? <GamePanel profile={profiles.find((item) => item.id === game.progress?.profileId) ?? activeProfile} account={gameAccount} game={game} />
+        ? <GamePanel profile={launchProfile} account={launchAccount} game={game}
+          onAccount={() => navigate(routes.account)} onVersions={() => navigate(routes.versions)} />
+        : route.action === 'version' ? <VersionDownloads busy={pending || game.active} install={(minecraft, loader, loaderVersion) => {
+          void run(async () => {
+            const existing = profiles.find((item) => !item.archived && item.minecraft === minecraft &&
+              item.loader === loader && item.loaderVersion === loaderVersion &&
+              (item.id === selectedProfileId || item.source === 'Каталог Minecraft'))
+            const profile = existing ?? await desktop.createDownloadProfile(minecraft, loader, loaderVersion)
+            if (existing && existing.id !== selectedProfileId) await selectProfile(existing.id)
+            navigate(routes.launch)
+            void game.operation(profile, false)
+          })
+        }} />
         : route.action === 'doctor' ? <DoctorPanel key={activeProfile?.id} profile={activeProfile} openFolder={openFolder}
           busy={game.active} javaSettings={() => navigate({ section: 'settings', action: 'runtime' })}
           repair={() => { if (activeProfile) { navigate(routes.launch); void game.operation(activeProfile, false) } }} />
@@ -449,6 +471,7 @@ export function LauncherShell({ account, accounts, game, settings, savedPaths, u
       break
     case 'downloads':
       page = <><SectionHeading title="Загрузки" />
+        <button type="button" className="shell-button shell-button--primary" onClick={() => navigate(routes.versions)}>Скачать версию Minecraft</button>
         {game.progress && <section className="game-panel">
           <div className="shell-inline"><h2>Minecraft и Java</h2>
             <button type="button" className="shell-button" onClick={() => navigate(routes.launch)}>Открыть операцию</button>
@@ -463,7 +486,8 @@ export function LauncherShell({ account, accounts, game, settings, savedPaths, u
       break
     case 'settings':
       page = <SettingsManager settings={settings} update={updateSettings} reduced={reduced} initialCategory={settingsCategory}
-        account={account} accounts={accounts} updates={updates} resetFirstRun={resetFirstRun} launchActive={game.active} />
+        account={account} accounts={accounts} microsoftLoginAvailable={microsoftLoginAvailable}
+        updates={updates} resetFirstRun={resetFirstRun} launchActive={game.active} />
       break
   }
 

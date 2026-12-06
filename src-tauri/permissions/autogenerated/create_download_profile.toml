@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-create-download-profile"
+description = "Enables the create_download_profile command without any pre-configured scope."
+commands.allow = ["create_download_profile"]
+
+[[permission]]
+identifier = "deny-create-download-profile"
+description = "Denies the create_download_profile command without any pre-configured scope."
+commands.deny = ["create_download_profile"]

@@ -6,7 +6,8 @@ import type { Account, Profile, Settings } from './onboarding'
 export type Workspace = Awaited<ReturnType<typeof desktop.state>>
 
 export const previewWorkspace: Workspace = {
-  settings: recommendedSettings, defaultPaths, completion: null, profiles: [], accounts: [], activeProfileId: null, components: [],
+  settings: recommendedSettings, defaultPaths, completion: null, profiles: [], accounts: [], microsoftLoginAvailable: false,
+  activeProfileId: null, components: [],
 }
 
 export function errorMessage(error: unknown): string {

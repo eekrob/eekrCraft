@@ -279,12 +279,13 @@ type SettingsManagerProps = Preferences & {
   initialCategory?: SettingsCategory
   account: Account
   accounts: Account[]
+  microsoftLoginAvailable: boolean
   updates: UpdateCenter
   resetFirstRun: () => void
   launchActive?: boolean
 }
 
-export function SettingsManager({ settings, update, reduced, initialCategory = 'general', account, accounts, updates, resetFirstRun, launchActive }: SettingsManagerProps) {
+export function SettingsManager({ settings, update, reduced, initialCategory = 'general', account, accounts, microsoftLoginAvailable, updates, resetFirstRun, launchActive }: SettingsManagerProps) {
   const [category, setCategory] = useState(initialCategory)
   const [confirmReset, setConfirmReset] = useState(false)
   const detail = details[category]
@@ -312,7 +313,7 @@ export function SettingsManager({ settings, update, reduced, initialCategory = '
           openWallpaper={() => setCategory('wallpaper')} openDesign={() => setCategory('design')} />}
         {(category === 'general' || category === 'integrations' || category === 'updates') &&
           <IntegrationSettings settings={settings} update={update} section={category} />}
-        {category === 'accounts' && <AccountPanel account={account} accounts={accounts} />}
+        {category === 'accounts' && <AccountPanel account={account} accounts={accounts} microsoftLoginAvailable={microsoftLoginAvailable} />}
         {category === 'skin' && <SkinSettings key={account.id ?? account.name} account={account} />}
         {category === 'updates' && <UpdatePanel settings={settings} update={update} center={updates} playing={launchActive} />}
         {category === 'general' && <>

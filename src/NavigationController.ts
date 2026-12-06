@@ -3,14 +3,14 @@ import { useCallback, useState } from 'react'
 
 export const sections = {
   home: { title: 'Главная', icon: House, actions: [['overview', 'Обзор'], ['news', 'Новости'], ['activity', 'Недавняя активность']] },
-  play: { title: 'Играть', icon: Play, actions: [['profiles', 'Выбрать профиль'], ['launch', 'Запустить Minecraft'], ['version', 'Выбрать версию'], ['doctor', 'Диагностика'], ['optimize', 'Оптимизация']] },
+  play: { title: 'Играть', icon: Play, actions: [['profiles', 'Игровые профили'], ['version', 'Скачать Minecraft'], ['launch', 'Запуск Minecraft'], ['doctor', 'Диагностика'], ['optimize', 'Оптимизация']] },
   packs: { title: 'Сборки', icon: Box, actions: [['library', 'Мои сборки'], ['create', 'Создать сборку'], ['import', 'Импортировать сборку'], ['catalog', 'Каталог сборок'], ['studio', 'Редактор конфигураций']] },
   mods: { title: 'Модификации', icon: Puzzle, actions: [['installed', 'Установленные'], ['catalog', 'Каталог модов'], ['updates', 'Обновления']] },
   shaders: { title: 'Шейдеры', icon: CloudSun, actions: [['installed', 'Установленные'], ['catalog', 'Каталог шейдеров']] },
   resources: { title: 'Ресурспаки', icon: PackageOpen, actions: [['installed', 'Установленные'], ['catalog', 'Каталог ресурспаков']] },
   worlds: { title: 'Миры', icon: Map, actions: [['library', 'Мои миры'], ['recent', 'Последний мир'], ['backups', 'Резервные копии']] },
   servers: { title: 'Серверы', icon: Server, actions: [['favorites', 'Избранное'], ['create', 'Добавить сервер']] },
-  settings: { title: 'Настройки', icon: Settings2, actions: [['general', 'Общие'], ['design', 'Внешний вид'], ['wallpaper', 'Живые обои'], ['home', 'Главный экран'], ['runtime', 'Java и Runtime'], ['performance', 'Производительность'], ['storage', 'Хранилище'], ['integrations', 'Интеграции']] },
+  settings: { title: 'Настройки', icon: Settings2, actions: [['general', 'Общие'], ['accounts', 'Аккаунты и вход Microsoft'], ['design', 'Внешний вид'], ['wallpaper', 'Живые обои'], ['home', 'Главный экран'], ['runtime', 'Java и Runtime'], ['performance', 'Производительность'], ['storage', 'Хранилище'], ['integrations', 'Интеграции']] },
   downloads: { title: 'Загрузки', icon: Download, actions: [['active', 'Загрузки и история']] },
 } as const
 

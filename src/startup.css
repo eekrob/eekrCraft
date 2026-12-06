@@ -1,0 +1,55 @@
+body:has(.launch-splash) { margin: 0; background: #242529; }
+
+.launch-splash {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  min-height: 100dvh;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+  padding: 32px;
+  background: #242529;
+  color: #f3f5f2;
+  text-align: center;
+  color-scheme: dark;
+}
+
+.launch-splash::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -25% -49% -25%;
+  height: 75%;
+  border: 1px solid #536858;
+  border-radius: 48% 57% 0 0;
+  background: radial-gradient(ellipse at 42% 0%, #303f34, #252b29 60%);
+  transform: rotate(-7deg);
+}
+
+.launch-splash__content {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.launch-splash__icon { width: 76px; height: 76px; }
+.launch-splash h1 { margin: 0; font-size: clamp(24px, 5vw, 42px); font-weight: 720; letter-spacing: -.055em; }
+.launch-splash h1 span { color: #a5d6a7; }
+.launch-splash p { max-width: 38rem; margin: 0; color: #c9d3ca; font-size: .85rem; }
+.launch-splash__progress { width: 164px; height: 3px; border-radius: 5px; background: #48554a; overflow: hidden; }
+.launch-splash__progress::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: #a5d6a7;
+  animation: launcher-startup 1.15s ease-in-out infinite alternate;
+}
+
+@keyframes launcher-startup { from { transform: translateX(0); } to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) {
+  .launch-splash__progress::after { animation: none; width: 100%; }
+}
