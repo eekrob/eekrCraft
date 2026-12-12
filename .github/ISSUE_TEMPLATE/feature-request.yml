@@ -1,0 +1,10 @@
+﻿name: Предложение
+description: Предложите изменение eekrCraft
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Задача и желаемый результат
+      description: Опишите, что вы хотите сделать в лаунчере и чего для этого сейчас не хватает.
+    validations:
+      required: true

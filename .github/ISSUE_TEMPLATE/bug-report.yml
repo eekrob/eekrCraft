@@ -1,0 +1,16 @@
+﻿name: Ошибка
+description: Сообщите о проблеме с eekrCraft
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Версия eekrCraft и версия Windows
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Шаги, ожидаемое и фактическое поведение
+      description: Удалите токены и личные данные из приложенных журналов.
+    validations:
+      required: true
